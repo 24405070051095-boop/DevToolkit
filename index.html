@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevToolkit | Para Estudiantes</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f1f5f9;--muted:#94a3b8;--acc:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:12px}
+.header{max-width:900px;margin:auto;text-align:center;padding:20px 10px}
+.header h1{margin:0;color:var(--acc)} .header p{color:var(--muted);font-size:14px}
+.tabs{max-width:900px;margin:15px auto;display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.tab{white-space:nowrap;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
+.tab.active{background:var(--acc);color:#000;border-color:var(--acc)}
+.panel{max-width:900px;margin:auto;display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.panel.active{display:block}
+label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px}
+textarea{resize:vertical}button{padding:10px 14px;border-radius:8px;border:none;background:var(--acc);color:#000;font-weight:700;cursor:pointer;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px} @media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.result{margin-top:12px;background:var(--bg);border:1px dashed var(--border);padding:12px;border-radius:8px;font-size:14px;white-space:pre-wrap}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.calc button{background:#0f172a;color:#fff;border:1px solid var(--border)} .calc button.op{background:var(--acc);color:#000}
+.flash{border-left:4px solid var(--acc);padding:10px;background:var(--bg);border-radius:6px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🛠️ DevToolkit Escolar</h1>
+<p>7 herramientas en 1 archivo. Sin librerías pesadas. Hecho para secundaria y prepa. Proyecto bajo consumo.</p>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="show('calc',this)">Calculadora</button>
+<button class="tab" onclick="show('portada',this)">Portada APA 7</button>
+<button class="tab" onclick="show('contador',this)">Contador Texto</button>
+<button class="tab" onclick="show('conv',this)">Conversor</button>
+<button class="tab" onclick="show('qr',this)">QR Tarea</button>
+<button class="tab" onclick="show('pomo',this)">Pomodoro + Tareas</button>
+<button class="tab" onclick="show('fichas',this)">Fichas Estudio</button>
+</div>
+
+<!-- 1 CALCULADORA -->
+<div id="calc" class="panel active">
+<label>Calculadora Científica</label>
+<input id="calcDisplay" readonly placeholder="0">
+<div class="calc">
+<button onclick="c('(')">(</button><button onclick="c(')')">)</button><button onclick="c('Math.sqrt(')">√</button><button onclick="clearC()">C</button>
+<button onclick="c('7')">7</button><button onclick="c('8')">8</button><button onclick="c('9')">9</button><button onclick="c('/')" class="op">/</button>
+<button onclick="c('4')">4</button><button onclick="c('5')">5</button><button onclick="c('6')">6</button><button onclick="c('*')" class="op">x</button>
+<button onclick="c('1')">1</button><button onclick="c('2')">2</button><button onclick="c('3')">3</button><button onclick="c('-')" class="op">-</button>
+<button onclick="c('0')">0</button><button onclick="c('.')">.</button><button onclick="calcNow()" class="op">=</button><button onclick="c('+')" class="op">+</button>
+<button onclick="c('Math.pow(')">x^y</button><button onclick="c('Math.PI')">π</button><button onclick="c('Math.log10(')">log</button><button onclick="c('%')">%</button>
+</div>
+<div id="calcRes" class="result">Escribe tu operación. Ej: (5+3)*Math.sqrt(16)</div>
+</div>
+
+<!-- 2 PORTADA APA -->
+<div id="portada" class="panel">
+<h3 style="margin:0 0 5px">Generador Portada APA 7</h3>
+<p style="color:var(--muted);font-size:13px">Llena y copia/pega en Word. Ya viene con formato Arial 12 que te piden.</p>
+<div class="grid2">
+<div><label>Título del trabajo</label><input id="tTitulo" placeholder="Ej. Contaminación del agua en Arteaga"></div>
+<div><label>Tu nombre</label><input id="tNombre" placeholder="Ej. Ricardo - Equipo 502"></div>
+<div><label>Materia / Curso</label><input id="tMateria" placeholder="Ej. Ecología - CECyTEC"></div>
+<div><label>Profesor(a)</label><input id="tProfe" placeholder="Ej. Profa. García"></div>
+<div><label>Fecha</label><input id="tFecha" type="date"></div>
+<div><label>Plantel</label><input id="tPlantel" value="CECyTEC"></div>
+</div>
+<button onclick="genPortada()">Generar Portada</button>
+<div id="outPortada" class="result"></div>
+</div>
+
+<!-- 3 CONTADOR -->
+<div id="contador" class="panel">
+<label>Pega tu ensayo / resumen aquí</label>
+<textarea id="txtCont" rows="7" placeholder="Pega tu texto de 300-500 palabras..."></textarea>
+<button onclick="contar()">Analizar</button>
+<div id="outCont" class="result">Te dirá palabras, caracteres y si cumple con el rango que piden tus profes.</div>
+</div>
+
+<!-- 4 CONVERSOR -->
+<div id="conv" class="panel">
+<label>Conversor rápido (para física, química, mate)</label>
+<div class="grid2">
+<div><label>Valor</label><input id="convVal" type="number" value="1"></div>
+<div><label>Tipo</label><select id="convTipo" onchange="convNow()">
+<option value="m-km">Metros a Kilómetros</option>
+<option value="km-m">Kilómetros a Metros</option>
+<option value="g-kg">Gramos a Kilos</option>
+<option value="kg-g">Kilos a Gramos</option>
+<option value="c-f">°C a °F</option>
+<option value="f-c">°F a °C</option>
+<option value="min-h">Minutos a Horas</option>
+</select></div>
+</div>
+<button onclick="convNow()">Convertir</button>
+<div id="outConv" class="result"></div>
+</div>
+
+<!-- 5 QR - CORREGIDO Y REAL -->
+<div id="qr" class="panel">
+<label>Generador QR para entregar tarea</label>
+<p style="color:var(--muted);font-size:13px">Pon el link de tu Drive, video, presentación o tu proyecto de GitHub y genera un QR real que sí escanea.</p>
+<input id="qrText" placeholder="https://docs.google.com/... o https://tu-proyecto.github.io">
+<button onclick="genQR()">Generar QR Real</button>
+<div style="text-align:center;margin-top:12px">
+  <img id="qrImg" style="display:none; background:#fff; padding:10px; border-radius:8px; width:220px; height:220px;">
+</div>
+<div id="outQR" class="result" style="display:none"></div>
+<button id="btnDescargarQR" onclick="descargarQR()" style="display:none; background:#10b981; width:100%">Descargar QR</button>
+</div>
+
+<!-- 6 POMODORO -->
+<div id="pomo" class="panel">
+<div class="grid2">
+<div>
+<h3 style="margin:0">Pomodoro 25/5</h3>
+<div id="pomoTime" style="font-size:48px;font-weight:800;text-align:center;margin:15px 0">25:00</div>
+<button onclick="startPomo()" style="width:48%">Iniciar</button>
+<button onclick="resetPomo()" style="width:48%;background:#334155;color:#fff">Reiniciar</button>
+<p style="color:var(--muted);font-size:12px;margin-top:10px">25 min concentrado, 5 min descanso. Técnica Pomodoro.</p>
+</div>
+<div>
+<label>Mini Lista de Tareas (se guarda sola)</label>
+<input id="miniTask" placeholder="Ej. Hacer portada APA" onkeydown="if(event.key==='Enter')addMini()">
+<div id="miniList"></div>
+</div>
+</div>
+</div>
+
+<!-- 7 FICHAS -->
+<div id="fichas" class="panel">
+<label>Creador de Fichas de Estudio (Flashcards)</label>
+<div class="grid2">
+<input id="fPreg" placeholder="Pregunta: Ej. ¿Qué es fotosíntesis?">
+<input id="fResp" placeholder="Respuesta">
+</div>
+<button onclick="addFicha()">Guardar Ficha</button>
+<button onclick="estudiar()" style="background:#10b981">Modo Estudio</button>
+<div id="fList"></div>
+</div>
+
+<script>
+// TABS
+function show(id, el){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(el) el.classList.add('active');
+}
+
+// CALC
+function c(v){document.getElementById('calcDisplay').value+=v}
+function clearC(){document.getElementById('calcDisplay').value=''; document.getElementById('calcRes').innerText='0'}
+function calcNow(){
+try{
+let expr=document.getElementById('calcDisplay').value.replace(/%/g,'/100');
+let r=Function('"use strict";return ('+expr+')')();
+document.getElementById('calcRes').innerText='= '+r;
+}catch(e){document.getElementById('calcRes').innerText='Error en la operación'}
+}
+
+// PORTADA
+function genPortada(){
+let t=document.getElementById('tTitulo').value||'Título del trabajo';
+let n=document.getElementById('tNombre').value||'Nombre del alumno';
+let m=document.getElementById('tMateria').value||'Materia';
+let p=document.getElementById('tProfe').value||'Profesor';
+let f=document.getElementById('tFecha').value||new Date().toLocaleDateString();
+let pl=document.getElementById('tPlantel').value;
+document.getElementById('outPortada').innerText=`PORTADA FORMATO APA 7 (Arial 12, interlineado doble, centrado)\n\n${t.toUpperCase()}\n\n${n}\n${pl} - ${m}\nProf. ${p}\n${f}\n\n---\nInstrucciones: Copia esto en Word, centra todo, pon Arial 12, doble espacio.`;
+}
+
+// CONTADOR
+function contar(){
+let txt=document.getElementById('txtCont').value.trim();
+let palabras=txt?txt.split(/\s+/).length:0;
+let caracteres=txt.length;
+let parrafos=txt?txt.split(/\n+/).length:0;
+let estado=palabras>=300&&palabras<=500?'✅ CUMPLE con 300-500 palabras': palabras<300?`❌ Te faltan ${300-palabras} palabras`:`⚠️ Te pasaste por ${palabras-500} palabras`;
+document.getElementById('outCont').innerText=`Palabras: ${palabras}\nCaracteres: ${caracteres}\nPárrafos: ${parrafos}\n\n${estado}\n\nTip: Si es para introducción, deben ser 3 párrafos.`;
+}
+
+// CONVERSOR
+function convNow(){
+let v=parseFloat(document.getElementById('convVal').value); let t=document.getElementById('convTipo').value; let r=0;
+if(t=='m-km')r=v/1000+' km'; if(t=='km-m')r=v*1000+' m'; if(t=='g-kg')r=v/1000+' kg'; if(t=='kg-g')r=v*1000+' g';
+if(t=='c-f')r=(v*9/5+32).toFixed(2)+' °F'; if(t=='f-c')r=((v-32)*5/9).toFixed(2)+' °C'; if(t=='min-h')r=(v/60).toFixed(2)+' h';
+document.getElementById('outConv').innerText='Resultado: '+r;
+}
+
+// QR - AHORA SÍ REAL
+function genQR(){
+  let text = document.getElementById('qrText').value.trim();
+  if(!text){ alert('Pon un link primero'); return; }
+  if(!text.startsWith('http')) text = 'https://' + text;
+  let img = document.getElementById('qrImg');
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=' + encodeURIComponent(text);
+  img.style.display = 'block';
+  let out = document.getElementById('outQR');
+  out.style.display = 'block';
+  out.innerText = 'QR real generado para:\n' + text + '\n\nPruébalo: abre la cámara de tu cel y apúntala al QR.';
+  document.getElementById('btnDescargarQR').style.display = 'block';
+}
+function descargarQR(){
+  let img = document.getElementById('qrImg');
+  let a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'mi-QR.png';
+  a.click();
+}
+
+// POMODORO
+let pomoInt=null, pomoSec=1500;
+function startPomo(){
+if(pomoInt)return; pomoInt=setInterval(()=>{pomoSec--; let m=Math.floor(pomoSec/60), s=pomoSec%60;
+document.getElementById('pomoTime').innerText=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+if(pomoSec<=0){clearInterval(pomoInt);pomoInt=null;alert('¡Descanso de 5 min!');pomoSec=300;}},1000);
+}
+function resetPomo(){clearInterval(pomoInt);pomoInt=null;pomoSec=1500;document.getElementById('pomoTime').innerText='25:00'}
+function addMini(){
+let v=document.getElementById('miniTask').value.trim(); if(!v)return;
+let list=JSON.parse(localStorage.getItem('dev_mini')||'[]'); list.push({t:v,done:false}); localStorage.setItem('dev_mini',JSON.stringify(list));
+document.getElementById('miniTask').value=''; renderMini();
+}
+function renderMini(){
+let list=JSON.parse(localStorage.getItem('dev_mini')||'[]'); let box=document.getElementById('miniList'); box.innerHTML='';
+list.forEach((it,i)=>{box.innerHTML+=`<div class="flash">${it.t} <button style="float:right;padding:2px 6px;font-size:11px" onclick="delMini(${i})">x</button></div>`});
+}
+function delMini(i){let list=JSON.parse(localStorage.getItem('dev_mini')||'[]'); list.splice(i,1); localStorage.setItem('dev_mini',JSON.stringify(list)); renderMini();}
+renderMini();
+
+// FICHAS
+function addFicha(){
+let q=document.getElementById('fPreg').value.trim(), a=document.getElementById('fResp').value.trim(); if(!q||!a){alert('Llena pregunta y respuesta');return;}
+let list=JSON.parse(localStorage.getItem('dev_fichas')||'[]'); list.push({q,a}); localStorage.setItem('dev_fichas',JSON.stringify(list));
+document.getElementById('fPreg').value=''; document.getElementById('fResp').value=''; renderFichas();
+}
+function renderFichas(){
+let list=JSON.parse(localStorage.getItem('dev_fichas')||'[]'); let box=document.getElementById('fList'); box.innerHTML='';
+list.forEach((f,i)=>{box.innerHTML+=`<div class="flash"><b>P:</b> ${f.q}<br><b>R:</b> ${f.a} <button style="float:right;padding:2px 6px;font-size:11px;background:#ef4444" onclick="delF(${i})">Borrar</button></div>`});
+}
+function delF(i){let l=JSON.parse(localStorage.getItem('dev_fichas')||'[]'); l.splice(i,1); localStorage.setItem('dev_fichas',JSON.stringify(l)); renderFichas();}
+function estudiar(){
+let l=JSON.parse(localStorage.getItem('dev_fichas')||'[]'); if(!l.length){alert('Agrega fichas primero');return;}
+let i=0; let q=prompt(`Ficha ${i+1}/${l.length}\nPregunta: ${l[i].q}\n\nEscribe tu respuesta o da Enter para ver la respuesta`);
+alert(`Respuesta correcta: ${l[i].a}`);
+}
+renderFichas();
+convNow();
+</script>
+</body>
+</html>
